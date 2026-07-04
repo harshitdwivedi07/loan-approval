@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.git/
+.gitignore
+.DS_Store
+data/loan_data_raw.csv
+README.md

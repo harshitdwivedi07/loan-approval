@@ -1,0 +1,53 @@
+{
+  "accuracy_test": 98.13,
+  "accuracy_cv_mean": 97.75,
+  "accuracy_cv_std": 0.14,
+  "precision": 98.31,
+  "recall": 98.68,
+  "f1_score": 98.5,
+  "confusion_matrix": [
+    [
+      314,
+      9
+    ],
+    [
+      7,
+      524
+    ]
+  ],
+  "n_samples": 4269,
+  "top_features": [
+    {
+      "feature": "num__cibil_score",
+      "importance": 0.835
+    },
+    {
+      "feature": "num__loan_term",
+      "importance": 0.0612
+    },
+    {
+      "feature": "num__loan_amount",
+      "importance": 0.0245
+    },
+    {
+      "feature": "num__luxury_assets_value",
+      "importance": 0.015
+    },
+    {
+      "feature": "num__commercial_assets_value",
+      "importance": 0.0138
+    }
+  ],
+  "education_options": [
+    "Graduate",
+    "Not Graduate"
+  ],
+  "self_employed_options": [
+    "No",
+    "Yes"
+  ],
+  "income_annum_max": 9900000,
+  "loan_amount_max": 39500000,
+  "loan_term_min": 2,
+  "loan_term_max": 20
+}

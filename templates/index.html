@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanction — Loan Approval Predictor</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050605;
+    --panel: #0c0e0c;
+    --panel-raised: #131513;
+    --line: #262017;
+    --text: #ff9a4d;
+    --muted: #9c7c5c;
+    --faint: #5c4a38;
+    --approve: #4fae72;
+    --approve-dim: #14201a;
+    --reject: #c4675e;
+    --reject-dim: #251916;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'General Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 48px 24px 90px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 40px;
+  }
+  .brandmark { display: flex; align-items: center; gap: 10px; }
+  .brandmark .mark {
+    width: 22px; height: 22px; border: 1.5px solid var(--text); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+  }
+  .brandmark span { font-weight: 600; font-size: 15px; letter-spacing: 0.02em; }
+
+  .hero { margin-bottom: 40px; }
+  .hero .eyebrow {
+    font-size: 11px; color: var(--muted); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-weight: 500; font-size: 32px;
+    line-height: 1.25; margin: 0 0 12px; letter-spacing: -0.01em; color: var(--text);
+  }
+  .hero p { color: var(--muted); max-width: 560px; font-size: 14px; line-height: 1.7; margin: 0; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 30px;
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    font-weight: 500; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--faint);
+    margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .section-label:not(:first-child) { margin-top: 28px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .grid3, .grid2 { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 11px; letter-spacing: 0.03em;
+    color: var(--muted); margin-bottom: 7px; font-weight: 400;
+  }
+  .field select, .field input {
+    width: 100%; background: var(--panel-raised); border: 1px solid var(--line);
+    color: var(--text); padding: 10px 12px; border-radius: 5px; font-size: 13px;
+    font-family: 'General Sans', sans-serif; outline: none; transition: border-color 0.15s;
+    appearance: none;
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239c7c5c' stroke-width='1.3' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 30px;
+  }
+  .field select:focus, .field input:focus { border-color: var(--faint); }
+
+  .submit-btn {
+    width: 100%; margin-top: 10px; padding: 14px; border: none; border-radius: 6px;
+    background: var(--text); color: var(--bg); font-weight: 600; font-size: 14px;
+    letter-spacing: 0.02em; cursor: pointer; transition: opacity 0.15s;
+  }
+  .submit-btn:hover { opacity: 0.87; }
+  .submit-btn:active { opacity: 0.72; }
+  .submit-btn:disabled { opacity: 0.4; cursor: wait; }
+
+  /* Result card */
+  .result-card {
+    border-radius: 8px; padding: 34px 30px; text-align: center;
+    border: 1px solid var(--line); background: var(--panel-raised);
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .result-card.approved { background: var(--approve-dim); border-color: #24382c; }
+  .result-card.rejected { background: var(--reject-dim); border-color: #402823; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 26px; font-weight: 600; letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .status-badge .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .status-badge.approved .dot { background: var(--approve); }
+  .status-badge.rejected .dot { background: var(--reject); }
+  .status-badge.approved { color: var(--approve); }
+  .status-badge.rejected { color: var(--reject); }
+
+  .result-placeholder { color: var(--muted); font-size: 14px; }
+
+  .error-msg { border: 1px solid var(--line); color: var(--muted);
+    padding: 10px 12px; border-radius: 6px; font-size: 12px; margin-top: 14px; display: none; }
+
+  footer {
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 11px; color: var(--faint); text-align: right;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brandmark"><span class="mark">S</span><span>Sanction</span></div>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">Loan Approval Prediction</div>
+    <h1>Will your loan get approved?</h1>
+    <p>Fill in applicant and financial details below for an instant approval prediction, based on a model trained on real lending data.</p>
+  </div>
+
+  <div class="panel">
+    <form id="loanForm">
+      <div class="section-label">Applicant</div>
+      <div class="grid3">
+        <div class="field">
+          <label for="education">Education</label>
+          <select id="education" name="education" required>
+            {% for e in metrics.education_options %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="self_employed">Self employed</label>
+          <select id="self_employed" name="self_employed" required>
+            {% for s in metrics.self_employed_options %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="no_of_dependents">Dependents</label>
+          <select id="no_of_dependents" name="no_of_dependents" required>
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Loan details</div>
+      <div class="grid3">
+        <div class="field">
+          <label for="income_annum">Annual income (₹)</label>
+          <input type="number" id="income_annum" name="income_annum" min="0" value="5000000" required>
+        </div>
+        <div class="field">
+          <label for="loan_amount">Loan amount (₹)</label>
+          <input type="number" id="loan_amount" name="loan_amount" min="0" value="15000000" required>
+        </div>
+        <div class="field">
+          <label for="loan_term">Loan term (years)</label>
+          <input type="number" id="loan_term" name="loan_term" min="{{ metrics.loan_term_min }}" max="{{ metrics.loan_term_max }}" value="10" required>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="cibil_score">CIBIL score</label>
+          <input type="number" id="cibil_score" name="cibil_score" min="300" max="900" value="650" required>
+        </div>
+      </div>
+
+      <div class="section-label">Assets (₹)</div>
+      <div class="grid3">
+        <div class="field">
+          <label for="residential_assets_value">Residential assets</label>
+          <input type="number" id="residential_assets_value" name="residential_assets_value" min="0" value="5000000" required>
+        </div>
+        <div class="field">
+          <label for="commercial_assets_value">Commercial assets</label>
+          <input type="number" id="commercial_assets_value" name="commercial_assets_value" min="0" value="3000000" required>
+        </div>
+        <div class="field">
+          <label for="luxury_assets_value">Luxury assets</label>
+          <input type="number" id="luxury_assets_value" name="luxury_assets_value" min="0" value="10000000" required>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="bank_asset_value">Bank assets</label>
+          <input type="number" id="bank_asset_value" name="bank_asset_value" min="0" value="4000000" required>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Check approval</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </form>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-placeholder" id="resultPlaceholder">Fill in the details above and check approval status</div>
+    <div id="resultContent" style="display:none;">
+      <div class="status-badge" id="statusBadge"><span class="dot"></span><span id="statusText">—</span></div>
+    </div>
+  </div>
+
+  <footer>Sanction</footer>
+</div>
+
+<script>
+const form = document.getElementById('loanForm');
+const btn = document.getElementById('submitBtn');
+const resultCard = document.getElementById('resultCard');
+const resultPlaceholder = document.getElementById('resultPlaceholder');
+const resultContent = document.getElementById('resultContent');
+const statusBadge = document.getElementById('statusBadge');
+const statusText = document.getElementById('statusText');
+const errorMsg = document.getElementById('errorMsg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorMsg.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+
+  const formData = new FormData(form);
+  const payload = Object.fromEntries(formData.entries());
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Prediction failed');
+
+    resultPlaceholder.style.display = 'none';
+    resultContent.style.display = 'block';
+
+    resultCard.classList.remove('approved', 'rejected');
+    statusBadge.classList.remove('approved', 'rejected');
+
+    if (data.approved) {
+      resultCard.classList.add('approved');
+      statusBadge.classList.add('approved');
+    } else {
+      resultCard.classList.add('rejected');
+      statusBadge.classList.add('rejected');
+    }
+    statusText.textContent = data.status;
+  } catch (err) {
+    errorMsg.textContent = 'Could not get a prediction: ' + err.message;
+    errorMsg.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Check approval';
+  }
+});
+</script>
+</body>
+</html>
